@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<!--NAV BAR-->
+<nav class="navbar">
+    <h2> Translator </h2>
+    <div>
+        <a href="translator">Translate</a>
+        <a href="profile-page">Profile</a>
+        <a href="history">History</a>
+        <a href="#" onclick="logout()">Logout</a> 
+    </div>
+</nav>
+<!--DASHBOARD SECTION-->
+<div class="dashboard-container">
+    <h1>Welcome To the Translation  Website 👋</h1>
+
+<div class="card-container">
+    <!--TOTAL TRANSLATION CARD-->
+    <div class="card">
+        <h3>Total Translations</h3>
+        <p>25</p>
+    </div>
+
+    <!--LANGUAGE USED CARDS-->
+    <div class="card">
+        <h3>Languages Used</h3>
+        <p>5</p>
+    </div>
+
+   <!--CHAT MSG CARD-->
+    <div class="card">
+        <h3>Chat Messages</h3>
+        <p>40</p>
+    </div>
+
+</div>
+</div>
+<script>
+if(localStorage.getItem("isLoggedIn") !== "true"){
+    alert("Please login first!");
+    window.location.href = "/login";
+}
+</script>
+
+<script>
+function logout(){
+    localStorage.removeItem("token");
+    window.location.href = "/login-page";
+}
+</script>
+
+<script>
+const token = localStorage.getItem("token");
+
+if(!token){
+    window.location.href = "/login-page";
+}
+
+// verify with backend
+async function verifyUser(){
+    const response = await fetch("/verify", {
+        method: "GET",
+        headers: {
+            headers: {
+    "token": token
+}
+        }
+    });
+
+    if(!response.ok){
+        localStorage.removeItem("token");
+        window.location.href = "/login-page";
+    }
+}
+</script>
+</script>
+</script>
+
+</script>
+</body>
+</html>

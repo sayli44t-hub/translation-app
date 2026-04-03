@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Translator & Chat</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+}
+
+/*  Top Navbar */
+.navbar{
+    background:#0078D4;
+    padding:15px 30px;
+    color:white;
+    font-size:18px;
+    font-weight:600;
+}
+
+
+/* Main Container */
+.container{
+    max-width:1100px;
+    margin:40px auto;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    padding:30px;
+}
+
+/* Language Row */
+.language-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.language-row select{
+    padding:8px 12px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+.swap-btn{
+    background:#eaeaea;
+    border:none;
+    padding:8px 12px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:16px;
+}
+
+/* Translation Panels */
+.translation-box{
+    display:flex;
+    gap:20px;
+}
+
+.panel{
+    flex:1;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:15px;
+    min-height:200px;
+    position:relative;
+}
+
+.panel textarea{
+    width:100%;
+    height:150px;
+    border:none;
+    outline:none;
+    resize:none;
+    font-size:22px;
+}
+
+.output-text{
+    font-size:22px;
+}
+
+/* Buttons */
+/* Align buttons under each panel */
+/* Button row aligned with panels */
+.action-row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:15px;
+    width:100%;
+    padding: 0%;
+}
+
+/* Reset button width */
+.action-row button{
+    width:auto;   /* ❗ IMPORTANT (removes full width) */
+    padding:8px 16px;
+}
+
+/* Position buttons under panels */
+.button-row {
+  display: flex;
+  justify-content: space-between; /* pushes buttons to left & right */
+  margin-top: 20px;
+}
+
+.translate-btn {
+  background-color: #007bff;
+  color: white;
+  padding: 8px 16px;
+}
+
+.clear-btn {
+  background-color: #007bff;
+  color: white;
+  padding: 8px 16px;
+}
+.action-row button{
+    background:#0078D4;
+    color:white;
+    border:none;
+    padding:8px 16px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.action-row button:hover{
+    background:#005ea6;
+}
+
+
+/* Chat Section */
+.chat-section{
+    margin-top:40px;
+}
+
+.chat-box{
+    border:1px solid #ddd;
+    border-radius:8px;
+    height:250px;
+    padding:15px;
+    overflow-y:auto;
+    background:#fafafa;
+}
+
+.chat-input{
+    display:flex;
+    margin-top:10px;
+}
+
+.chat-input input{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px 0 0 5px;
+}
+
+.chat-input button{
+    background:#0078D4;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:0 5px 5px 0;
+    cursor:pointer;
+}
+
+.message{
+    margin-bottom:10px;
+}
+
+.user{
+    font-weight:600;
+    color:#0078D4;
+}
+
+.bot{
+    color:#444;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    Translator & Chat
+</div>
+
+<div class="container">
+
+    <!-- Language Selection -->
+    <div class="language-row">
+        <select id="fromLang">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+            <option value="bn">Bengali</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="kn">Kannada</option>
+            <option value="ml">Malayalam</option>
+            <option value="gu">Gujarati</option>
+            <option value="pa">Punjabi</option>
+            <option value="ur">Urdu</option>
+            <!-- Asian -->
+            <option value="ko">Korean</option>
+            <option value="ja">Japanese</option>
+            <option value="zh-CN">Chinese (Mandarin)</option>
+            <!-- European -->
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+            <option value="ru">Russian</option>
+             
+        </select>
+
+        <button class="swap-btn" onclick="swapLanguages()">⇄</button>
+
+        <select id="toLang">
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+            <option value="bn">Bengali</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="kn">Kannada</option>
+            <option value="ml">Malayalam</option>
+            <option value="gu">Gujarati</option>
+            <option value="pa">Punjabi</option>
+            <option value="ur">Urdu</option>
+            <!-- Asian -->
+            <option value="ko">Korean</option>
+            <option value="ja">Japanese</option>
+            <option value="zh-CN">Chinese (Mandarin)</option>
+
+            <!-- European -->
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+            <option value="ru">Russian</option>
+        </select>
+    </div>
+
+    <!-- Translation Panels -->
+    <div class="translation-box">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+        <textarea id="inputText" placeholder="Enter text"></textarea>
+        <button onclick="startListening()">🎤</button>
+    </div>
+
+    <!-- OUTPUT PANEL -->
+    <div class="panel">
+        <div id="outputText" class="output-text">Translation appears here...</div>
+        <button onclick="speakText()">🔊</button>
+    </div>
+
+</div>
+
+    </div>
+
+    <div class="action-row">
+    <button class="translate-btn" onclick="translateText()">Translate</button>
+    <button class="clear-btn" onclick="clearText()">Clear</button>
+</div>
+
+    <!-- Chat Section -->
+    <div class="chat-section">
+        <h3>Chat Assistant</h3>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type a message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+function swapLanguages(){
+    const from = document.getElementById("fromLang");
+    const to = document.getElementById("toLang");
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+}
+
+async function translateText() {
+    const text = document.getElementById("inputText").value;
+    const target = document.getElementById("toLang").value;
+
+    try {
+        const response = await fetch("/translate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                text: text,
+                target: target
+            })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("outputText").innerText = data.translated;
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("outputText").innerText = "Error connecting to server";
+    }
+}
+
+
+function clearText(){
+    document.getElementById("inputText").value = "";
+    document.getElementById("outputText").innerText = "Translation appears here...";
+}
+
+
+function sendMessage(){
+    const input = document.getElementById("chatInput");
+    const chatBox = document.getElementById("chatBox");
+
+    if(input.value.trim() !== ""){
+        chatBox.innerHTML += `<div class="message"><span class="user">You:</span> ${input.value}</div>`;
+        chatBox.innerHTML += `<div class="message"><span class="bot">Bot:</span> This is a demo response.</div>`;
+        input.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+}
+
+function startListening(){
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Speech Recognition not supported in this browser");
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = document.getElementById("fromLang").value;
+    recognition.start();
+
+    recognition.onresult = function(event){
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("inputText").value = transcript;
+    };
+
+    recognition.onerror = function(event){
+        console.error(event.error);
+    };
+}
+function speakText(){
+    const text = document.getElementById("outputText").innerText;
+    const lang = document.getElementById("toLang").value;
+
+    if(text.trim() === "") return;
+
+    const audio = new Audio(`/speak?text=${encodeURIComponent(text)}&lang=${lang}`);
+    audio.play();
+}
+</script>
+
+</body>
+</html>

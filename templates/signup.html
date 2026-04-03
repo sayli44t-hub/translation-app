@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+/* Glass Card */
+.container{
+    width:360px;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.08);
+    border-radius:20px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+    overflow:hidden;
+    color:white;
+}
+
+/* Header */
+.header{
+    background: linear-gradient(135deg,#7b2ff7,#f107a3);
+    padding:30px;
+    text-align:center;
+}
+
+.header h2{
+    font-weight:600;
+}
+
+/* Form */
+.form{
+    padding:30px;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+.input-group input{
+    width:100%;
+    padding:14px 20px;
+    border-radius:30px;
+    border:none;
+    outline:none;
+    background:rgba(255,255,255,0.15);
+    color:white;
+    font-size:14px;
+    transition:0.3s;
+}
+
+.input-group input::placeholder{
+    color:#ddd;
+}
+
+.input-group input:focus{
+    background:rgba(255,255,255,0.25);
+}
+.password-group{
+    position: relative;
+}
+
+.password-group input{
+    padding-right: 45px;   /* space for eye icon */
+}
+
+.toggle{
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/* Button */
+.register-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(135deg,#7b2ff7,#f107a3);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.register-btn:hover{
+    transform:scale(1.05);
+}
+
+/* Login Link */
+.login-link{
+    text-align:center;
+    margin-top:20px;
+    font-size:14px;
+}
+
+.login-link a{
+    color:#f107a3;
+    text-decoration:none;
+    font-weight:500;
+}
+
+/* Responsive */
+@media(max-width:400px){
+    .container{
+        width:90%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Create an account?</h2>
+    </div>
+
+    <div class="form">
+        <form id="registerForm">
+
+            <div class="input-group">
+                <input type="text" id="name" placeholder="Full Name" required>
+            </div>
+
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email Address" required>
+            </div>
+
+            <div class="input-group password-group">
+                <input type="password" id="password" placeholder="Password" required>
+               <span class="toggle" onclick="togglePassword('password', this)">👁</span>
+            </div>
+
+            <div class="input-group password-group">
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                <span class="toggle" onclick="togglePassword('confirmPassword', this)">👁</span>
+            </div>
+
+            <button type="submit" class="register-btn">Register</button>
+
+            <div class="login-link">
+                <a href="/login-page">Login here</a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if(password !== confirmPassword){
+        alert("Passwords do not match ❌");
+        return;
+    }
+
+    const response = await fetch("/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: name,
+            email: email,
+            password: password
+        })
+    });
+
+    const data = await response.json();
+
+    if(response.ok){
+        localStorage.setItem("token", data.token);  // ✅ now works
+        window.location.href = "/dashboard";        // ✅ redirect
+    } else {
+        alert(data.detail || "Signup failed");
+    }
+});
+
+</script>
+<script>
+function togglePassword(fieldId, icon){
+    const input = document.getElementById(fieldId);
+
+    if(input.type === "password"){
+        input.type = "text";
+        icon.innerText = "🙈";
+    } else {
+        input.type = "password";
+        icon.innerText = "👁";
+    }
+}
+</script>
+</script>
+</body>
+</html>

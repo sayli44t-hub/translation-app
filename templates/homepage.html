@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <h2>AI Translator</h2>
+    <div>
+        <a href="translator.html">Translate</a>
+        <a href="profile.html">Profile</a>
+        <a href="history.html">History</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-container">
+    <h1>Welcome Back 👋</h1>
+
+    <!-- Dashboard cards -->
+    <div class="card-container">
+        <div class="card">
+            <h3>Total Translations</h3>
+            <p id="total-translations">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Languages Used</h3>
+            <p id="languages-used">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Chat Messages</h3>
+            <p id="chat-messages">0</p>
+        </div>
+    </div>
+
+    <!-- Translation input -->
+    <div class="translation-section">
+        <h3>Translate Text</h3>
+        <input type="text" id="text-to-translate" placeholder="Enter text">
+        <select id="target-lang">
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+        </select>
+        <button onclick="translateText()">Translate</button>
+        <div id="translation-result" style="margin-top:10px; font-weight:bold;"></div>
+    </div>
+
+    <!-- Chat history -->
+    <div class="history-section">
+        <h3>Chat History</h3>
+        <div id="history"></div>
+    </div>
+</div>
+
+<script>
+// =================== TOKEN CHECK ===================
+const token = localStorage.getItem("token");
+if(!token){
+    window.location.href = "login.html"; // redirect if not logged in
+}
+
+// =================== LOGOUT FUNCTION ===================
+function logout(){
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+}
+
+// =================== LOAD HISTORY ===================
+async function loadHistory() {
+    try {
+        const response = await fetch("http://127.0.0.1:8000/history", {
+            method: "GET",
+            headers: { "token": token }
+        });
+        const data = await response.json();
+        const historyDiv = document.getElementById("history");
+        historyDiv.innerHTML = "";
+
+        data.history.forEach(item => {
+            const p = document.createElement("p");
+            p.textContent = `${item.timestamp}: ${item.message} → ${item.translated}`;
+            historyDiv.appendChild(p);
+        });
+
+        // Optional: Update dashboard cards
+        document.getElementById("chat-messages").textContent = data.history.length;
+        const languages = new Set(data.history.map(h => h.translated)); 
+        document.getElementById("languages-used").textContent = languages.size;
+        document.getElementById("total-translations").textContent = data.history.length;
+
+    } catch(err) {
+        console.error(err);
+        alert("Failed to load history");
+    }
+}
+
+// Load history on page load
+window.onload = loadHistory;
+
+// =================== TRANSLATE FUNCTION ===================
+async function translateText() {
+    const text = document.getElementById("text-to-translate").value;
+    const target_lang = document.getElementById("target-lang").value;
+
+    if(!text){
+        alert("Enter text to translate!");
+        return;
+    }
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/translate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "token": token
+            },
+            body: JSON.stringify({ text, target_lang })
+        });
+
+        const data = await response.json();
+        document.getElementById("translation-result").textContent = data.translated;
+
+        // Reload history after translation
+        loadHistory();
+
+    } catch(err) {
+        console.error(err);
+        alert("Translation failed");
+    }
+}
+</script>
+
+</body>
+</html>
